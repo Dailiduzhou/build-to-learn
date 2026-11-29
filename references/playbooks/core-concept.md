@@ -24,6 +24,12 @@ Design deterministic scenarios where a flawed mental model *must* fail:
 - **Happy-path-only assumptions**: Assuming one network read equals one complete line/JSON object/UTF-8 character, or ignoring EOF cleanup.
 - **Flaky sleep-based synchronization**: Masking race conditions or ordering bugs with arbitrary delays instead of deterministic state coordination.
 
+## Stage Rationale, Background & Calibration Focus
+
+- **Why each stage exists**: Tie every stage to a concrete system breakdown or missing invariant (e.g., corrupted framing across split packets, unbounded memory without backpressure, silent data loss on mid-stream fault).
+- **Background to supply (zero-spoiler)**: Provide crisp first-principles domain/protocol mechanics, wire formats, and state-transition invariants on clean toy inputs so the learner understands the contract before implementing the real state machine.
+- **What to calibrate continuously**: Probe whether the learner understands *why* the invariant holds (e.g., why byte chunks can split multi-byte UTF-8 or partial JSON frames) rather than relying on high-level library intuition or happy-path assumptions.
+
 ## Composing With Other Playbooks
 
 - **+ `reference-port`**: Many real repos implement a clean core concept (like streaming tool-call accumulation or provider message normalization). Treat the reference repo as the behavioral oracle while using `core-concept.md`'s controlled-input and fault-injection tests to guarantee deep understanding rather than mechanical translation.

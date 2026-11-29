@@ -24,6 +24,12 @@ Design tests that verify the **language rule itself**, not merely output equalit
 - **Type-system escape hatches**: Using `unsafe`, `as any`, `@ts-ignore`, `Box<dyn Any>`, or stringly-typed dicts to avoid modeling invariants in the type system.
 - **Eager evaluation disguising as lazy/streaming**: Collecting into a `Vec` and calling `iter()` / `stream::iter()` when incremental `poll_next` / lazy evaluation is the target concept.
 
+## Stage Rationale, Background & Calibration Focus
+
+- **Why each stage exists**: Expose the exact failure of the naive approach (compiler rejection, aliasing/dangling-reference hazard, eager evaluation, cross-thread safety violation) so the learner understands *why* the language enforces this rule before wrestling with syntax.
+- **Background to supply (zero-spoiler)**: Unpack the underlying memory, type, or execution model (e.g., stack frames vs heap allocations, move semantics, variance, drop order) using concise diagrams or tiny unrelated examples—never drop-in patches for the learner's target function.
+- **What to calibrate continuously**: Separate *surface syntax familiarity* from *mental-model mastery* in `Learner Knowledge Profile`—a learner who knows basic ownership syntax may still have an unverified gap on lifetimes, `Pin`, or `Send + Sync` bounds.
+
 ## Composing With Other Playbooks
 
 - **As secondary lens on `reference-port`**: Map each source-language pattern to its target-language counterpart explicitly inside the stage card's *Source vs. Target Lens* (e.g., TS `async function*` heap-allocated generator frames vs Rust stackless `enum` state machines & `Pin<&mut Self>`; TS discriminated union objects vs Rust algebraic `enum` + exhaustive `match`).

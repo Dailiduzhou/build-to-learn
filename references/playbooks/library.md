@@ -26,6 +26,12 @@ For each stage, pick a test that only passes if the learner truly understands th
 - Recreating expensive clients/pools per call instead of sharing them across requests.
 - Copy-pasting high-level convenience wrappers when the stage targets lower-level streaming or middleware hooks.
 
+## Stage Rationale, Background & Calibration Focus
+
+- **Why each stage exists**: Anchor every stage to a concrete production failure or operational gap left by the prior stage (e.g., requests hanging forever without timeouts, leaked tasks/connections on drop, opaque error handling preventing retries).
+- **Background to supply (zero-spoiler)**: Explain the library's execution model, resource lifecycle, and design tradeoffs relative to tools the learner already knows—never paste ready-made builder chains or drop-in config patches for the stage task.
+- **What to calibrate continuously**: Separate *underlying protocol/runtime understanding* (e.g., HTTP keep-alive, async cancellation, connection pooling) from *library API familiarity* in `Learner Knowledge Profile` so you unpack the right layer when confusion appears.
+
 ## Composing With Other Playbooks
 
 - **+ `language-feature`**: When using the library surfaces tricky language rules (e.g., `axum` handler trait bounds, `tokio::select!` cancellation safety, Rust `Stream` pinning), zoom in with a compiler-proven or runtime-proven stage from `language-feature.md`.

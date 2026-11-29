@@ -35,6 +35,12 @@ For cross-language ports, every stage card's *Core Concept* section includes a c
 - **Buffering or flattening async flows**: Collecting the entire upstream response before emitting events instead of preserving true incremental streaming parity.
 - **Skipping edge cases present in the reference**: Passing only a clean happy-path fixture while ignoring partial UTF-8/JSON boundaries, stream termination events, or mid-stream error frames that the reference explicitly handles.
 
+## Stage Rationale, Background & Calibration Focus
+
+- **Why each stage exists**: State both *what architectural role* this vertical slice serves inside the reference codebase and *why* it belongs at this point in reconstructing the port (what earlier slice it builds upon and what later slice it unlocks).
+- **Background to supply (zero-spoiler)**: Cover both (1) the reference module's original design intent and protocol/domain assumptions, and (2) the target language/runtime primitives needed to express it idiomatically—scaled to what is still `Self-Reported`, `Uncertain`, or `Observed Gaps`.
+- **What to calibrate continuously**: Track **source-language / reference comprehension** separately from **target-language mastery** in `Learner Knowledge Profile` so deep familiarity with the source repo never masks a target-language gap (or vice versa).
+
 ## Composing With Other Playbooks
 
 - **+ `language-feature` (Most Common Pairing)**: Use `reference-port.md` to organize *what* feature slice each stage delivers, and `language-feature.md` to design the compiler/runtime proofs for the unfamiliar target-language feature introduced in that stage.
