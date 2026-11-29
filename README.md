@@ -17,7 +17,7 @@ npx skills add Dailiduzhou/build-to-learn
 - **One evolving runnable project**: Every stage adds one observable behavior and one primary concept to the same codebase, paired with just-in-time stage docs under `.learn/stages/` and a single progress tracker at `.learn/PROGRESS.md`.
 - **4 composable playbooks**: Supports learning a **library/package**, **language feature**, **core concept**, or **porting a reference codebase** (including cross-language ports with explicit source-vs-target language comparisons).
 - **Fading scaffolding & strict no-spoiler coaching**: The agent prepares project setup, fixtures/mocks, failing acceptance tests, and early `todo!()` stubs—never silently writing your core code. Debugging follows a 4-level hint ladder (`L1 Phenomenon → L2 Pointer → L3 Mechanism → L4 Local Pseudocode`).
-- **Dual-gate verification**: Checking a stage runs tests **and** audits `git diff` to catch concept bypasses, then unlocks a short Transfer Challenge (recorded separately from Functional acceptance; skippable with deferred re-checks).
+- **Dual-gate verification**: Checking a stage runs tests **and** audits the complete change set, including staged, unstaged, and untracked files, to catch concept bypasses, then unlocks a short Transfer Challenge (recorded separately from Functional acceptance; failed attempts remain visible and explicit skips create deferred re-checks).
 
 ## Usage Examples
 

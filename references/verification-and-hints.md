@@ -51,7 +51,13 @@ When build/tests fail or the learner is stuck, start low and escalate **at most 
 
 ## 4. Anti-Bypass Audit (Checking `git diff`)
 
-Passing tests is necessary, **never sufficient**. After acceptance tests go green, inspect `git diff` against the stage's diff anchor and verify these questions:
+Passing tests is necessary, **never sufficient**. After acceptance tests go green, inspect the complete change set against the stage's diff anchor:
+
+1. Run `git status --short --untracked-files=all` to enumerate modified files and every untracked file, including files inside new directories.
+2. For a commit SHA anchor, inspect `git diff <anchor> --`, which includes staged and unstaged tracked changes. For an uncommitted scaffold anchor, inspect both `git diff` and `git diff --cached`, then recompute `git hash-object --no-filters <path>` for every recorded scaffold path. Hash mismatches in agent-owned acceptance harnesses or fixtures block `Functional: pass` until explained because the acceptance contract may have changed; hash changes in learner-owned target stubs are expected and require full-content review.
+3. Read every untracked learner-owned file directly because Git diffs omit untracked content. An empty diff does not prove an empty change set. Also read any learner-owned file named by the stage card even when it is ignored or otherwise absent from status. Keep the review read-only: do not modify the index or working tree to produce a diff.
+
+Then verify these questions:
 
 1. **Concept Exercised**: Did the implementation actually use the stage's primary mechanism, or did it route around it?
    - *Streaming / Async*: Did they buffer the entire payload (`.collect()`, `read_to_string()`, `await all`) before emitting events?
@@ -80,8 +86,11 @@ A Transfer Challenge tests whether the learner can **apply the same concept unde
 ### Recording Functional vs Transfer Separately
 - Never block the learner indefinitely if they want to keep momentum.
 - If they complete and pass the variation:
-  - Record `Functional: pass` and `Transfer: pass` with concrete evidence in `.learn/PROGRESS.md`.
+  - Record `Functional: pass` and `Transfer: pass` with concrete evidence in `.learn/PROGRESS.md`, retaining all prior `Transfer Attempts`.
+- If they attempt the variation but its checks fail:
+  - Preserve `Functional: pass`, append the exact command and observed failure to `Transfer Attempts`, record `Transfer: failed`, and keep the stage status `functional_passed_awaiting_transfer`.
+  - Set `Next Concrete Action` to the retry command, record any persistent misconception under `Stuck Points`, and use the hint ladder for the variation. The learner may retry or explicitly skip later.
 - If they explicitly ask to skip the transfer challenge (e.g., "skip transfer for now, move to stage 2"):
-  - Record `Functional: pass` and `Transfer: skipped` separately.
+  - Record `Functional: pass` and `Transfer: skipped` separately, whether or not a failed attempt preceded the skip; retain all prior `Transfer Attempts` unchanged.
   - Append a concrete item to `Deferred Re-checks` in `.learn/PROGRESS.md` describing the unverified variation.
-  - When generating a future stage (usually `NN+1` or `NN+2`), weave that variation naturally into the new stage's edge-case test or transfer challenge so the gap still gets closed organically.
+  - When generating one of the next two roadmap rows, weave that variation naturally into the new stage's edge-case test or transfer challenge so the gap still gets closed organically. If no future row remains, preserve the item in the completion summary rather than silently dropping it.
