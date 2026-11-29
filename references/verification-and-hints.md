@@ -49,13 +49,15 @@ When build/tests fail or the learner is stuck, start low and escalate **at most 
 
 ---
 
-## 4. Anti-Bypass Audit (Checking `git diff`)
+## 4. Anti-Bypass Audit (Complete Change-Set Review)
 
 Passing tests is necessary, **never sufficient**. After acceptance tests go green, inspect the complete change set against the stage's diff anchor:
 
-1. Run `git status --short --untracked-files=all` to enumerate modified files and every untracked file, including files inside new directories.
+1. In a Git workspace, run `git status --short --untracked-files=all` to enumerate modified files and every untracked file, including files inside new directories. In a non-Git workspace, record that no Git diff is available, verify the recorded scaffold content hashes, and read every learner-owned file directly.
 2. For a commit SHA anchor, inspect `git diff <anchor> --`, which includes staged and unstaged tracked changes. For an uncommitted scaffold anchor, inspect both `git diff` and `git diff --cached`, then recompute `git hash-object --no-filters <path>` for every recorded scaffold path. Hash mismatches in agent-owned acceptance harnesses or fixtures block `Functional: pass` until explained because the acceptance contract may have changed; hash changes in learner-owned target stubs are expected and require full-content review.
 3. Read every untracked learner-owned file directly because Git diffs omit untracked content. An empty diff does not prove an empty change set. Also read any learner-owned file named by the stage card even when it is ignored or otherwise absent from status. Keep the review read-only: do not modify the index or working tree to produce a diff.
+
+After a legitimate agent-authored harness fix or anti-bypass test addition, refresh that path's recorded uncommitted scaffold hash and note the reason in the Verified Evidence Log before rerunning the review. Learner target files retain their original anchor hashes so their expected changes remain visible.
 
 Then verify these questions:
 
@@ -92,5 +94,6 @@ A Transfer Challenge tests whether the learner can **apply the same concept unde
   - Set `Next Concrete Action` to the retry command, record any persistent misconception under `Stuck Points`, and use the hint ladder for the variation. The learner may retry or explicitly skip later.
 - If they explicitly ask to skip the transfer challenge (e.g., "skip transfer for now, move to stage 2"):
   - Record `Functional: pass` and `Transfer: skipped` separately, whether or not a failed attempt preceded the skip; retain all prior `Transfer Attempts` unchanged.
+  - When skipping after activating a failing Transfer-only test or harness, deactivate or isolate it from the Functional and full acceptance suites while keeping ordinary Functional tests enabled. Record its exact location and reason in `Deferred Re-checks` so the next scaffold and final verification do not fail on an intentionally skipped variation.
   - Append a concrete item to `Deferred Re-checks` in `.learn/PROGRESS.md` describing the unverified variation.
   - When generating one of the next two roadmap rows, weave that variation naturally into the new stage's edge-case test or transfer challenge so the gap still gets closed organically. If no future row remains, preserve the item in the completion summary rather than silently dropping it.

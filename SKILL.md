@@ -76,7 +76,7 @@ Use when starting a new learning topic or when no `.learn/PROGRESS.md` exists ye
 
 Use when resuming in a new session or advancing after finishing a stage.
 
-1. Read `.learn/PROGRESS.md`, the active `.learn/stages/NN-<slug>.md`, run `git status --short --untracked-files=all`, and inspect the complete change set using the read-only procedure in `references/verification-and-hints.md`.
+1. Read `.learn/PROGRESS.md` and `references/verification-and-hints.md`. If `Status` is not `completed`, read the active `.learn/stages/<stage-id>-<slug>.md` and inspect the complete change set using that read-only procedure, including its non-Git fallback.
 2. Give a crisp **3-part orientation**:
    - Where we are (stage number, title, status),
    - Current state of code/tests (what passes, what's pending, any recorded stuck point),
@@ -85,7 +85,7 @@ Use when resuming in a new session or advancing after finishing a stage.
 4. **If the previous stage is closed (`ready_for_next_stage`)**:
    - Check `Stuck Points & Deferred Re-checks` in `.learn/PROGRESS.md`. If the learner struggled with a sub-concept or skipped a prior transfer challenge, weave a natural re-check or gentler bridge into one of the next two roadmap rows.
    - Read `references/templates.md`, the relevant `references/playbooks/*.md`, and `references/verification-and-hints.md` (for the appropriate fading scaffolding tier: `early` / `mid` / `late`).
-   - Select the **next roadmap row** after the just-closed stage and use its **full stage ID**; roadmap order, not arithmetic on `NN`, determines the next card. If no next row exists, follow the roadmap-completion rule under **Check Implementation** instead.
+   - Select the **first unclosed roadmap row** whose dependencies are satisfied and use its **full stage ID**; roadmap order, not filename arithmetic, determines the next card. If no unclosed roadmap rows remain, rerun **Final Verification** under **Check Implementation** instead of generating another card.
    - If the next stage file already exists, inspect and reuse the existing card rather than blindly overwriting it. Confirm that its full ID, title, and scaffolding tier match the current roadmap row; deliberately update a stale card before use. Otherwise create **only** that stage file under `.learn/stages/`. Update `.learn/PROGRESS.md` and prepare its scaffolding/acceptance tests without pre-writing the learner's target implementation.
 
 ### 3. Check Implementation (`检查实现`)
@@ -106,12 +106,13 @@ Use when the learner says they finished implementing, asks for review, or asks t
    - Update `Status` to `functional_passed_awaiting_transfer`.
    - Present the stage's **Transfer Challenge** (a focused 10–15 minute variation: boundary input, injected fault, constraint change, or idiomatic refactor). Add/activate the variation test or fault harness if helpful, leaving the fix/adaptation to the learner.
 5. **Handle Transfer Outcome:**
-   - **Transfer passed**: verify via command/diff (and a brief mechanism check if relevant), record `Transfer: pass` + evidence in `.learn/PROGRESS.md`, set status to `ready_for_next_stage`, and suggest a stage checkpoint commit.
+   - **Transfer passed**: verify via command/diff (and a brief mechanism check if relevant), append the attempt to `Transfer Attempts`, and record `Transfer: pass` + evidence in `.learn/PROGRESS.md`.
    - **Transfer failed**: preserve `Functional: pass`, append the exact command and observed failure to `Transfer Attempts`, record `Transfer: failed`, and keep `Status` set to `functional_passed_awaiting_transfer`. Set `Next Concrete Action` to the retry command, record any persistent misconception under `Stuck Points`, and give the next appropriate hint level. Let the learner retry or explicitly skip later; a later explicit skip may update `Transfer` to `skipped`, but must not delete failed attempts from `Transfer Attempts`.
-   - **Learner explicitly skips transfer**: honor their choice without nagging. Record `Functional: pass` and `Transfer: skipped` separately in `.learn/PROGRESS.md`, add the unverified concept to `Deferred Re-checks` so a later stage revisits it naturally, and set status to `ready_for_next_stage`.
+   - **Learner explicitly skips transfer**: honor their choice without nagging. Record `Functional: pass` and `Transfer: skipped` separately in `.learn/PROGRESS.md`, and add the unverified concept to `Deferred Re-checks` for one of the next two roadmap rows or the completion summary if none remain. When skipping after activating a failing Transfer-only test or harness, deactivate or isolate it from the Functional and full acceptance suites while keeping ordinary Functional tests enabled; record its exact location and reason in `Deferred Re-checks`.
 6. **Close the stage or complete the roadmap:**
-   - If another roadmap row follows the closed stage, offer that stage by roadmap order.
-   - If the closed stage is the **last roadmap stage**, rerun the full acceptance suite or a final end-to-end check of the End Goal. If it passes, record that evidence and any remaining deferred re-checks in `.learn/PROGRESS.md`, set `Status` to `completed`, and update `Next Concrete Action` to reflect completion. If the final check fails, set `Status` to `in_progress`, record the exact command and observed failure under `Final Verification`, add the regression under `Stuck Points`, and reopen the affected stage or insert a focused repair stage, noting which prior Functional/Transfer evidence is invalidated; do not mark the roadmap completed. Once completed, do not generate an unplanned stage; ask whether the learner wants to extend the roadmap.
+   - Run this step **only after Transfer passed or was explicitly skipped**. A failed Transfer remains at Step 5 until retried or skipped.
+   - If any unclosed roadmap row remains, set `Status` to `ready_for_next_stage`, point `Next Concrete Action` to the first unclosed row whose dependencies are satisfied, suggest a stage checkpoint commit, and offer that stage by roadmap order.
+   - If no unclosed roadmap rows remain, rerun the full acceptance suite or a final end-to-end check of the End Goal. If it passes, record that evidence and any remaining deferred re-checks in `.learn/PROGRESS.md`, set `Status` to `completed`, update `Next Concrete Action` to reflect completion, and suggest the final checkpoint commit. If the final check fails, set `Status` to `in_progress`, record the exact command and observed failure under `Final Verification`, add the regression under `Stuck Points`, and reopen the affected stage or insert a focused repair stage. Reset invalidated Functional/Transfer cells to `pending` while retaining prior evidence, and do not mark the roadmap completed. Once completed, do not generate an unplanned stage; ask whether the learner wants to extend the roadmap.
 
 ## Inline Sub-flows
 
@@ -119,7 +120,7 @@ Handle these seamlessly inside any session without requiring special commands:
 
 - **Stuck / Help Request**: Stay on the current stage and step up the 4-level hint ladder one level at a time. Never patch the learner's target code silently. Only reveal a full reference implementation if the learner explicitly asks for the answer (e.g., "直接看参考答案" / "just show me the solution")—and if they do, note it as assisted in `.learn/PROGRESS.md` and queue an independent transfer check on that concept.
 - **Diagnostic Skip ("I already know this")**: Do not force boring repetition, and do not blindly skip either. Verify mastery either from existing code in the workspace or via one concise diagnostic question/micro-exercise. Once confirmed, mark the stage `skipped (verified)` with brief evidence in `.learn/PROGRESS.md` and advance.
-- **Branch / Replan**: If a blocking prerequisite surfaces mid-stage or the learner wants to zoom into a surprising concept (e.g., Rust `Pin` projections during a streaming port), propose inserting a focused micro-stage (such as `02b`) or reordering upcoming future rows in `.learn/PROGRESS.md`, preserving all completed mastery records. Insert a micro-stage as its own roadmap row immediately after its base stage, and use full stage IDs consistently in pointers, filenames, and evidence logs; subsequent stages follow the updated roadmap order.
+- **Branch / Replan**: If a blocking prerequisite surfaces mid-stage or the learner wants to zoom into a surprising concept (e.g., Rust `Pin` projections during a streaming port), propose inserting a focused micro-stage or reordering upcoming future rows in `.learn/PROGRESS.md`, preserving all completed mastery records. Place a blocking prerequisite micro-stage **before the blocked stage** so closing it returns to the blocked stage; place a follow-up zoom-in micro-stage **after its base stage**. Assign unique full stage IDs (for example, `02a` for a prerequisite and `02b` for a follow-up), use them consistently in pointers, filenames, and evidence logs, and let roadmap order rather than lexical ID order determine advancement.
 
 ## Reference Index
 
@@ -127,8 +128,8 @@ Read these files only when needed for the current step:
 
 | Reference File | When to Read |
 | :--- | :--- |
-| [references/templates.md](references/templates.md) | Creating or updating `.learn/PROGRESS.md` or generating a new `.learn/stages/NN-<slug>.md` |
-| [references/verification-and-hints.md](references/verification-and-hints.md) | Setting up stage scaffolding, checking implementations, auditing anti-bypass, giving hints, or running transfer checks |
+| [references/templates.md](references/templates.md) | Creating or updating `.learn/PROGRESS.md` or generating a new `.learn/stages/<stage-id>-<slug>.md` |
+| [references/verification-and-hints.md](references/verification-and-hints.md) | Resuming a roadmap, setting up stage scaffolding, checking implementations, auditing anti-bypass, giving hints, or running transfer checks |
 | [references/playbooks/library.md](references/playbooks/library.md) | Designing a roadmap or next stage for learning a package, SDK, or framework |
 | [references/playbooks/language-feature.md](references/playbooks/language-feature.md) | Designing a roadmap or stage focused on language rules, type systems, ownership, async, or runtime semantics |
 | [references/playbooks/core-concept.md](references/playbooks/core-concept.md) | Designing a roadmap or stage for protocols, algorithms, concurrency, or systems concepts |
